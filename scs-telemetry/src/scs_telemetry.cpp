@@ -1199,6 +1199,11 @@ SCSAPI_VOID scs_telemetry_shutdown() {
 #if LOGGING
   logger::flush();
 #endif
+  if (telem_ptr == nullptr) {
+    // The shared memory has already been closed so do not try to access it again
+    return;
+  }
+
   // Close MemoryMap
   telem_ptr->sdkActive = false;
   telem_ptr->scs_values.game = 0;
@@ -1217,6 +1222,9 @@ SCSAPI_VOID scs_telemetry_shutdown() {
   if (telem_mem != nullptr) {
     telem_mem->Close();
   }
+
+  // Close() has unmapped the memory so clear the reference to it
+  telem_ptr = nullptr;
 }
 
 // Telemetry api.
